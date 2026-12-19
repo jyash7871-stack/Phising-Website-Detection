@@ -36,6 +36,9 @@ The first version uses 8 URL-based features to classify websites.
 Algorithm: Random Forest Classifier
 Features: 8
 Accuracy: 93.98%
+
+
+
 V2 – Improved Feature Model
 
 The second version expands the feature set from 8 to 18 features to provide more information for classification.
@@ -45,6 +48,8 @@ Features: 18
 Training samples: 188,296
 Testing samples: 47,074
 Accuracy: 99.52%
+
+
 V2 Classification Report
 Metric	Class 0	Class 1
 Precision	1.00	0.99
