@@ -11,9 +11,16 @@ The objective of this project is to develop a machine learning-based system that
 The project currently includes two model versions:
 
 V1: Random Forest classifier using 8 URL features.
+
+
 V2: Improved Random Forest classifier using 18 URL features.
+
+
 V3: Planned model with enhanced domain analysis and improved validation.
+
+
 🚀 Key Features
+
 URL-based phishing detection.
 Automated URL feature extraction.
 Machine learning classification using Random Forest.
