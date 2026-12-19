@@ -1,0 +1,13 @@
+# Python environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables
+.env
+
+# Dataset files
+data/*.csv
