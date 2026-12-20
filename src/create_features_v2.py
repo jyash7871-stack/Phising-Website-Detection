@@ -1,22 +1,47 @@
 import pandas as pd
+import ipaddress
+from urllib.parse import urlparse
 
 from feature_extraction_v2 import extract_features_v2
 
 
-# 1. Load the cleaned URL dataset
-df = pd.read_csv("data/cleaned_urls.csv")
+# 1. Load the full Phishing URL dataset
+# This dataset contains 54 columns of engineered features and the label.
+df = pd.read_csv("data/PhiUSIIL_Phishing_URL_Dataset.csv")
 
 print("Loaded dataset:", df.shape)
 
 
 # 2. Extract 18 features from every URL
+# We will combine our basic structural features with the rich semantic features
+# already present in the dataset (like HasPasswordField, Bank, etc.)
 features_list = []
 
-for url in df["URL"]:
+for index, row in df.iterrows():
+    url = row["URL"]
+    label = row["label"]
 
-    features = extract_features_v2(url)
+    # Extract basic features (URL length, HTTPS, etc.)
+    basic_features = extract_features_v2(url)
 
-    features_list.append(features)
+    # Extract rich features directly from the dataset row
+    # These are much better indicators of phishing than structural counts alone.
+    rich_features = {
+        "HasPasswordField": row["HasPasswordField"],
+        "BankingKeyword": row["Bank"],
+        "PaymentKeyword": row["Pay"],
+        "CryptoKeyword": row["Crypto"],
+        "HasCopyrightInfo": row["HasCopyrightInfo"],
+        "HasSocialNetwork": row["HasSocialNet"],
+        "HasExternalForm": row["HasExternalFormSubmit"],
+        "HasSubmitButton": row["HasSubmitButton"],
+        "HasHiddenFields": row["HasHiddenFields"],
+        "HasPopup": row["NoOfPopup"],
+    }
+
+    # Merge basic and rich features
+    merged_features = {**basic_features, **rich_features}
+    features_list.append(merged_features)
 
 
 # 3. Convert extracted features into a DataFrame

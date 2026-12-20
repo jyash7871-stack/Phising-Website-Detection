@@ -7,13 +7,22 @@ def extract_features_v2(url):
 
     url = str(url).strip()
 
-    # Add a scheme if the user doesn't provide one
-    if "://" not in url:
-        url = "https://" + url
+    # We NO LONGER automatically add 'https://'.
+    # This ensures the IsHTTPS feature reflects the actual URL provided.
+    # If no scheme is provided, urlparse may not parse correctly,
+    # so we handle it carefully.
 
-    parsed = urlparse(url)
-
-    domain = parsed.hostname or ""
+    has_https = 0
+    if "://" in url:
+        parsed = urlparse(url)
+        has_https = int(parsed.scheme.lower() == "https")
+        domain = parsed.hostname or ""
+    else:
+        # If no scheme, try to parse the domain part manually for features
+        # but keep scheme as unknown (0)
+        parsed = urlparse("http://" + url) # Temporary parse to get hostname
+        domain = parsed.hostname or url
+        has_https = 0
 
     # Extract domain information
     try:
@@ -24,7 +33,8 @@ def extract_features_v2(url):
 
     domain_parts = domain.split(".")
 
-    # Count characters
+    # Count characters (on the original user-provided URL without forced scheme if possible,
+    # or the parsed version. Here we count the raw input string for consistency).
     letters = sum(c.isalpha() for c in url)
     digits = sum(c.isdigit() for c in url)
 
@@ -57,7 +67,7 @@ def extract_features_v2(url):
         "NoOfAmpersandInURL": url.count("&"),
         "NoOfOtherSpecialCharsInURL": special_chars,
         "SpacialCharRatioInURL": special_chars / max(1, len(url)),
-        "IsHTTPS": int(parsed.scheme.lower() == "https")
+        "IsHTTPS": has_https
     }
 
     return features

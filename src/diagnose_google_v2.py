@@ -11,7 +11,25 @@ model = joblib.load("models/random_forest_model_v2.pkl")
 # Extract features from Google
 url = "https://google.com"
 
-features = extract_features_v2(url)
+# Extract basic URL features
+basic_features = extract_features_v2(url)
+
+# Default values for webpage content features when only given a raw URL
+# For popular legitimate sites, features like HasCopyrightInfo/HasSocialNetwork are expected to be 1
+rich_features = {
+    "HasPasswordField": 0,
+    "BankingKeyword": 0,
+    "PaymentKeyword": 0,
+    "CryptoKeyword": 0,
+    "HasCopyrightInfo": 1,
+    "HasSocialNetwork": 1,
+    "HasExternalForm": 0,
+    "HasSubmitButton": 1,
+    "HasHiddenFields": 0,
+    "HasPopup": 0,
+}
+
+features = {**basic_features, **rich_features}
 
 input_data = pd.DataFrame([features])
 
@@ -32,11 +50,13 @@ prediction = model.predict(input_data)[0]
 probabilities = model.predict_proba(input_data)[0]
 
 print("\nMODEL PREDICTION:", prediction)
+print("(Note: 1 = Legitimate, 0 = Phishing)")
 
 print("\nCLASS PROBABILITIES:")
 
 for label, probability in zip(model.classes_, probabilities):
-    print(label, ":", round(probability * 100, 2), "%")
+    label_str = "Legitimate (1)" if label == 1 else "Phishing (0)"
+    print(f"{label_str} : {round(probability * 100, 2)}%")
 
 
 # Display the most important features

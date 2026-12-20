@@ -11,3 +11,6 @@ __pycache__/
 
 # Dataset files
 data/*.csv
+
+# Project snapshot directory
+PROJECT-sha256/
